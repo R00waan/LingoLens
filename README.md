@@ -38,9 +38,9 @@ The application follows these steps:
 ```text
 LingoLens/
 │
-├── app.py               # Gradio web interface
-├── translator_core.py   # OCR, translation, overlay and TTS
-├── camera.py            # Camera stream handling
+├── App.py               # Gradio web interface
+├── Translator_core.py   # OCR, translation, overlay and TTS
+├── Camera.py            # Camera stream handling
 ├── requirements.txt     # Project dependencies
 └── README.md
 ```
