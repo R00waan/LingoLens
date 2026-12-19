@@ -1,0 +1,16 @@
+# Install order matters, see the steps. PaddlePaddle is installed separately:
+#   python -m pip install paddlepaddle==3.2.1 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
+
+torch
+torchvision
+transformers
+sentencepiece
+paddleocr
+gradio>=5
+gTTS
+arabic-reshaper
+python-bidi
+opencv-python-headless
+pillow
+numpy
+git+https://github.com/beingmechon/craft-text-detector-maintained.git
