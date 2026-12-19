@@ -4,8 +4,8 @@ import time
 import cv2
 import gradio as gr
 
-from camera import CameraStream
-from translator_core import LANGUAGES, TranslatorPipeline
+from Camera import CameraStream
+from Translator_core import LANGUAGES, TranslatorPipeline
 
 cam = CameraStream()
 pipeline = TranslatorPipeline()   # loads the models once at startup
