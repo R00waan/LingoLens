@@ -1,74 +1,149 @@
 # LingoLens: Live Camera Translator
 
-LingoLens reads text through a phone camera, translates it into another language, and shows the translation drawn directly over the original text. It can also read the translation out loud.
+LingoLens is a camera-based translation application that detects text in real-time camera feeds, recognizes it, and translates it into a selected language. The translated text is displayed directly on the captured image, replacing the original text. It also supports reading translations aloud.
 
-The phone acts as the camera (via an IP camera app), and a laptop runs the AI models and a simple web interface.
+The application uses a phone as a camera through an IP Webcam app, while the laptop handles text detection, recognition, translation, and the web interface. A laptop webcam can also be used for testing.
 
-Phone (IP Webcam app) ──Wi-Fi──▶ Laptop (Python) ──▶ OCR + Translation ──▶ Web UI
-# Features
-Phone as a camera: connect to any IP camera stream (for example the IP Webcam Android app), or use the laptop webcam for testing.
-Live view: the camera feed is shown in the browser in real time.
-Freeze & Translate: capture one still frame on demand and process it.
-Translation overlay: the original text is replaced by the translation on the image, including correct right-to-left Arabic rendering.
-Language dropdowns: choose the language of the text and the language to translate to (English, Arabic, French, Spanish, German, Italian; easy to extend).
-Text-to-speech: the translation can be read aloud.
-Translation history: every translation is logged in a table with time, original text, translation and OCR confidence.
-Confidence filter: a slider hides low-confidence OCR results.
-# How it works
-Step	What happens	Tool
-1. Capture	The newest frame is taken from the camera stream	OpenCV
-2. Detect	Text regions are located in the image	CRAFT
-3. Recognize	Each region is cropped (perspective-corrected) and read	PaddleOCR
-4. Translate	Recognized text is translated, in a batch, with caching	NLLB-200 (distilled 600M)
-5. Overlay	Original text is painted over and the translation is drawn on top	Pillow, arabic-reshaper, python-bidi
-6. Speak	The translation is converted to audio	gTTS
-7. Display	Results are shown in the web interface	Gradio
- Project structure
+```text
+Phone (IP Webcam) ──Wi-Fi──▶ Laptop (Python) ──▶ OCR + Translation ──▶ Web Interface
+```
+
+## Features
+
+- **Camera connection:** Use an Android phone through an IP camera stream or the laptop's built-in webcam.
+- **Live camera view:** Display the camera feed directly in the browser.
+- **Freeze & Translate:** Capture a frame and process its text on demand.
+- **Translation overlay:** Replace the detected text with its translation on the image, including support for Arabic right-to-left text.
+- **Multiple languages:** Select the source and target languages (English, Arabic, French, Spanish, German, and Italian).
+- **Text-to-speech:** Listen to the translated text.
+- **Translation history:** Keep a record of the original text, translation, timestamp, and OCR confidence.
+- **Confidence filter:** Filter out OCR results below a selected confidence level.
+
+## How It Works
+
+The application follows these steps:
+
+| Step | Description | Technology |
+|---|---|---|
+| 1. Capture | Get the latest frame from the camera stream. | OpenCV |
+| 2. Text Detection | Locate text regions in the image. | CRAFT |
+| 3. Text Recognition | Crop the detected regions and recognize their content. | PaddleOCR |
+| 4. Translation | Translate the recognized text into the selected language. | NLLB-200 |
+| 5. Overlay | Remove the original text and draw the translation on the image. | Pillow, arabic-reshaper, python-bidi |
+| 6. Speech | Convert the translated text into audio. | gTTS |
+| 7. Display | Show the processed image and results in the browser. | Gradio |
+
+## Project Structure
+
+```text
 LingoLens/
+│
 ├── app.py               # Gradio web interface
-├── translator_core.py   # Detection, OCR, translation, overlay, TTS
-├── camera.py            # Background thread that reads the camera stream
-├── requirements.txt
+├── translator_core.py   # OCR, translation, overlay and TTS
+├── camera.py            # Camera stream handling
+├── requirements.txt     # Project dependencies
 └── README.md
- # Requirements
-Python 3.10 to 3.12
-Git (CRAFT is installed from GitHub)
-An Android phone with the IP Webcam app (or any app that provides an MJPEG/RTSP stream), or just a laptop webcam
-Internet connection (model downloads on first run, and gTTS for speech)
-About 4 GB of free disk space for the models
- Setup
-bash
-# 1. Create and activate a virtual environment
+```
+
+## Requirements
+
+- Python 3.10–3.12
+- Git
+- Android phone with the IP Webcam app, or a laptop webcam.
+- Internet connection for downloading models and using text-to-speech.
+- Approximately 4 GB of free disk space for the models.
+
+## Setup
+
+**1. Clone the repository and navigate to the project directory.**
+
+```bash
+git clone <[https://github.com/R00waan/LingoLens]>
+cd LingoLens
+```
+
+**2. Create and activate a virtual environment.**
+
+Windows:
+
+```bash
 python -m venv venv
-venv\Scripts\activate          # Windows
-source venv/bin/activate     # Linux / macOS
+venv\Scripts\activate
+```
 
-# 2. Install PaddlePaddle (CPU)
+Linux / macOS:
+
+```bash
+python -m venv venv
+source venv/bin/activate
+```
+
+**3. Install PaddlePaddle (CPU version).**
+
+```bash
 python -m pip install --upgrade pip
+
 python -m pip install paddlepaddle==3.2.1 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
+```
 
-# 3. Install the other dependencies
+**4. Install the remaining dependencies.**
+
+```bash
 pip install -r requirements.txt
- Usage
-On the phone, open IP Webcam and tap Start server. Make sure the phone and the laptop are on the same Wi-Fi network.
-The app shows an address such as http://192.168.1.23:8080. Your stream URL is that address plus /video.
-Run the app:
-bash
-python app.py
-Open http://127.0.0.1:7860 in your browser.
-Paste the stream URL and press Connect (type 0 to use the laptop webcam).
-Choose the source and target languages.
-Point the camera at some text and press Freeze & Translate.
+```
 
-The first run downloads the models (NLLB is about 2.4 GB), so startup takes a few minutes. Wait for Ready. in the terminal.
+## Usage
 
-# Adding a language
+1. Open the IP Webcam app on your Android phone and select **Start Server**.
+2. Make sure the phone and laptop are connected to the same Wi-Fi network.
+3. Copy the camera stream address displayed by the app. It usually looks like this:
 
-Add one line to the LANGUAGES dictionary at the top of translator_core.py:
+   ```text
+   http://192.168.1.23:8080
+   ```
 
-python
-"Turkish": dict(nllb="tur_Latn", tts="tr", ocr="latin_PP-OCRv5_mobile_rec"),
-nllb: the language code from the NLLB-200 language list
-tts: the gTTS language code
-ocr: the PaddleOCR recognition model used when this is the source language
-rtl=True: add this for right-to-left languages
+   Add `/video` to get the stream URL:
+
+   ```text
+   http://192.168.1.23:8080/video
+   ```
+
+4. Start the application:
+
+   ```bash
+   python app.py
+   ```
+
+5. Open the web interface in your browser:
+
+   ```text
+   http://127.0.0.1:7860
+   ```
+
+6. Enter the camera stream URL and click **Connect**. Enter `0` to use the laptop webcam instead.
+7. Select the source and target languages.
+8. Point the camera at the text you want to translate and click **Freeze & Translate**.
+
+**Note:** On the first run, the required AI models are downloaded automatically. The NLLB-200 distilled 600M model requires a relatively large download (approximately 2.4 GB), so the initial startup may take a few minutes. Wait until the terminal displays `Ready.`.
+
+## Adding a Language
+
+Additional languages can be configured by adding an entry to the `LANGUAGES` dictionary in `translator_core.py`.
+
+For example, to add Turkish:
+
+```python
+"Turkish": dict(
+    nllb="tur_Latn",
+    tts="tr",
+    ocr="latin_PP-OCRv5_mobile_rec"
+),
+```
+
+Each entry contains three main settings:
+
+- **nllb:** The language code used by the NLLB-200 translation model. You can find the available codes in the [NLLB-200 language list](https://github.com/facebookresearch/flores/blob/main/flores200/README.md#languages-in-flores-200).
+- **tts:** The language code used by Google Text-to-Speech.
+- **ocr:** The PaddleOCR recognition model used for the selected source language.
+
+For right-to-left languages, set `rtl=True` in the language configuration.
