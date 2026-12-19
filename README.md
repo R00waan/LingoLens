@@ -41,7 +41,7 @@ bash
 # 1. Create and activate a virtual environment
 python -m venv venv
 venv\Scripts\activate          # Windows
-# source venv/bin/activate     # Linux / macOS
+source venv/bin/activate     # Linux / macOS
 
 # 2. Install PaddlePaddle (CPU)
 python -m pip install --upgrade pip
